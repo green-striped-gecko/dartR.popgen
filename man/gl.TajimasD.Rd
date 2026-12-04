@@ -53,8 +53,9 @@ progress log; 3, progress and results summary; 5, full report
 \value{
 A data frame with, for each population, pi, the number of segregating
 sites S, D, Pval.normal, Pval.beta, N (mean number of genotyped
-individuals), theta_per_site (pi divided by the number of loci, not by
-the number of base pairs) and, if rep is given, sim_pval. A plot of D by
+individuals over the loci with calls), theta_per_site (pi divided by the
+number of loci, not by the number of base pairs) and, if rep is given,
+sim_pval. A plot of D by
 population and, if rep is given, the simulated distributions are shown.
 }
 \description{
@@ -67,8 +68,12 @@ simulations of a neutral population with unlinked SNPs.
 D is calculated from the allele counts at each locus: pi (the average
 number of pairwise differences) and Watterson's estimator use the number
 of called sequences at each locus, so loci with missing calls are used
-with their own sample size. The constants in the variance of D use the
-mean sample size (reported as N, the mean number of genotyped individuals).
+with their own sample size. The constants in the variance of D and the beta
+p-value use one sample size n: the mean number of called sequences over the
+loci with calls in the population, rounded to a whole number (N reports
+the unrounded mean number of genotyped individuals, so n = round(2N)).
+The maximum of D, used for Pval.beta, follows Tajima (1989) eq. 46a when n
+is even and eq. 46b when n is odd.
 \cr
 Pval.normal and Pval.beta follow Tajima (1989), which assumes that all
 segregating sites lie on one non-recombining locus. SNPs from DArT data

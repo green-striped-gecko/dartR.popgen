@@ -60,7 +60,8 @@ test_that("missing data: Watterson's term uses per-site sample sizes [approved 5
   x <- gl.keep.pop(platypus.gl, pop.list = popNames(platypus.gl)[1:2],
                    verbose = 0)
   r <- tj_run(x, verbose = 0)
-  expect_equal(r$N, c(21.5, 15.766), tolerance = 1e-3)
+  # mean over the loci with calls (9 loci per population have none)
+  expect_equal(r$N, c(21.6953, 15.9092), tolerance = 1e-4)
   expect_equal(r$S, c(487, 452))
   # independent: pi and theta_W from per-locus counts
   m <- as.matrix(x[pop(x) == "SEVERN_BELOW", ])
@@ -73,6 +74,58 @@ test_that("missing data: Watterson's term uses per-site sample sizes [approved 5
   thetaW <- sum(sapply(n_i[seg], function(n) 1 / sum(1 / (1:(n - 1)))))
   expect_equal(r$pi[2], pi, tolerance = 1e-10)
   expect_equal(sign(r$D[2]), sign(pi - thetaW))
+})
+
+# two-sided beta p-value of D written from Tajima (1989), eqs. 45-47
+tj_pbeta_paper <- function(D, n) {
+  a1 <- sum(1 / (1:(n - 1)))
+  a2 <- sum(1 / (1:(n - 1))^2)
+  c2 <- 2 * (n^2 + n + 3) / (9 * n * (n - 1)) - (n + 2) / (a1 * n) + a2 / a1^2
+  e2 <- c2 / (a1^2 + a2)
+  lo <- (2 / n - 1 / a1) / sqrt(e2)
+  hi <- ((if (n %% 2 == 0) n / (2 * (n - 1)) else (n + 1) / (2 * n)) -
+           1 / a1) / sqrt(e2)
+  al <- -(1 + lo * hi) * hi / (hi - lo)
+  be <- (1 + lo * hi) * lo / (hi - lo)
+  p <- pbeta((D - lo) / (hi - lo), be, al)
+  2 * min(p, 1 - p)
+}
+
+test_that("the paper's beta p-value reproduces Tajima (1989) Table 2", {
+  # 95% limits: n = 5 (odd) -1.269 ~ 1.834; n = 10 (even) -1.733 ~ 1.975
+  expect_equal(tj_pbeta_paper(-1.269, 5), 0.05, tolerance = 0.02)
+  expect_equal(tj_pbeta_paper(1.834, 5), 0.05, tolerance = 0.02)
+  expect_equal(tj_pbeta_paper(-1.733, 10), 0.05, tolerance = 0.02)
+  expect_equal(tj_pbeta_paper(1.975, 10), 0.05, tolerance = 0.02)
+})
+
+test_that("loci with no calls in a population do not change its D", {
+  x <- tj_genlight()
+  m <- as.matrix(x)
+  m[pop(x) == "A", 1:40] <- NA
+  x2 <- new("genlight", m, ploidy = 2)
+  indNames(x2) <- indNames(x)
+  locNames(x2) <- locNames(x)
+  pop(x2) <- pop(x)
+  r_na <- tj_run(x2, verbose = 0)
+  r_drop <- tj_run(x2[, -(1:40)], verbose = 0)
+  cols <- c("pi", "S", "D", "Pval.normal", "Pval.beta", "N")
+  expect_equal(r_na[1, cols], r_drop[1, cols], tolerance = 1e-12)
+  expect_equal(r_na$N[1], 30)
+})
+
+test_that("an odd number of sequences uses Tajima's eq. 46b for Dmax", {
+  x <- tj_genlight()
+  m <- as.matrix(x)
+  m[which(pop(x) == "A")[1], seq(1, nLoc(x), by = 2)] <- NA
+  x2 <- new("genlight", m, ploidy = 2)
+  indNames(x2) <- indNames(x)
+  locNames(x2) <- locNames(x)
+  pop(x2) <- pop(x)
+  r <- tj_run(x2, verbose = 0)
+  expect_equal(2 * r$N[1], 59)
+  expect_equal(r$Pval.beta[1], tj_pbeta_paper(r$D[1], 59), tolerance = 1e-10)
+  expect_equal(r$Pval.beta[2], tj_pbeta_paper(r$D[2], 60), tolerance = 1e-10)
 })
 
 test_that("utils.get.allele.freq honours verbose [approved 4]", {
