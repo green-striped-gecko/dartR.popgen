@@ -16,6 +16,19 @@
   `parallelly::availableCores()` instead of the deprecated
   `future::availableCores()` (the same function, re-exported by future until
   now). parallelly, already installed with future, is now in Imports.
+* `gl.TajimasD()`: BUG FIX, with missing calls the sample size n used for
+  the constants of D and for `Pval.beta` is the mean number of called
+  sequences over the loci with calls in the population, rounded to a whole
+  number. Previously loci with no calls in the population entered the mean
+  as 0, so n was too small (possums.gl, 2 populations, 40 of 200 loci
+  uncalled in population A: n 48 instead of 60, D 2.3% off, `Pval.beta` 10%
+  off), and the `N` column under-reported. The maximum of D now uses
+  Tajima's (1989) eq. 46b when n is odd; it used the even-n formula (46a)
+  for every n, which for n = 5 puts the upper 95% limit at 2.049 instead of
+  1.834. Complete diploid data (n always even, no uncalled loci) give the
+  same results as before. **D, `Pval.normal`, `Pval.beta`, `N` and
+  `sim_pval` change for populations with uncalled loci or an odd rounded
+  n.**
 
 # dartR.popgen 1.3.0
 
