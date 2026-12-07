@@ -193,6 +193,7 @@ res$results[which(res$results$selection == "diversifying"), ]
 \code{\link{gl.outflank}}, \code{\link[dartR.base]{gl2bayescan}}
 
 Other selection: 
+\code{\link{gl.bayescan}()},
 \code{\link{gl.outflank}()}
 }
 \author{

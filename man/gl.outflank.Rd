@@ -105,6 +105,7 @@ Github repository: Whitlock & Lotterhos:
  \code{\link{utils.outflank.MakeDiploidFSTMat}}
 
 Other selection: 
+\code{\link{gl.bayescan}()},
 \code{\link{gl.run.bayescan}()}
 }
 \author{
