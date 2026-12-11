@@ -98,6 +98,39 @@ or above the smallest threshold. Use the same threshold as the outlier
 call (for example \code{q.threshold} of \code{gl.run.bayescan}) so that
 the plot shows the loci that were called.
 
+Heights and the threshold line can be compared across chromosomes only
+when \code{values} come from one analysis of the whole genome. An outlier
+scan run separately on each chromosome gives each chromosome its own
+estimates (with BayeScan, its own beta and its own list of q-values), so
+a peak on one chromosome cannot be compared with a peak on another, and
+one threshold does not apply to all of them.
+
+For BayeScan results, -log10(q-value) is a poor height. The q-value of a
+locus depends on every other locus in the run, it cannot fall below a
+floor set by the sample sizes, and it is 0 for every locus with a
+posterior probability of selection of 1. The evidence for each locus on
+its own is log10.PO, the log10 of the posterior odds for the model with
+selection. \code{gl.bayescan} computes it exactly, so it is always
+finite: plot it with \code{log.values = FALSE}, and set the threshold to
+the smallest log10.PO among the loci called, so that the loci drawn
+larger are the loci with a q-value at or below \code{q.threshold}:
+\preformatted{
+res <- gl.bayescan(x, q.threshold = 0.05)
+called <- res$results$q.value <= 0.05
+gl.plot.manhattan(x, values = res$results$log10.PO, log.values = FALSE,
+                  threshold = min(res$results$log10.PO[called],
+                                  na.rm = TRUE))
+}
+When no locus is called there is no such value; give a fixed threshold
+or NULL instead. \code{gl.run.bayescan} reports a log10.PO of 1000 when
+the posterior probability is 1, which flattens every other locus, so
+plot its q.value with \code{log.values = TRUE} instead.
+
+log10.PO is high for loci under balancing selection (alpha below 0) as
+well as for loci under diversifying selection (alpha above 0). To draw
+only the latter, set the others to NA, which is not drawn:
+\code{values = ifelse(res$results$alpha > 0, res$results$log10.PO, NA)}.
+
 Chromosomes are ordered by the text before their first digit, then by
 that number (1, 2, ..., 10, ..., X1, X2), unless \code{chr.order} gives
 the order. Each chromosome spans from 0 to the position of its last
