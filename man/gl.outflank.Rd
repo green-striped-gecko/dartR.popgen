@@ -106,6 +106,7 @@ Github repository: Whitlock & Lotterhos:
 
 Other selection: 
 \code{\link{gl.bayescan}()},
+\code{\link{gl.plot.manhattan}()},
 \code{\link{gl.run.bayescan}()}
 }
 \author{

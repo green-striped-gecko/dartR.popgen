@@ -13,6 +13,14 @@
   sizes allow and warns when no locus can reach `q.threshold` whatever the
   data (e.g. two populations of 7 and 8 diploids at `prior.odds = 100`).
 
+* New function `gl.plot.manhattan()`: Manhattan plot of a per-locus
+  statistic along the genome, drawn with ggplot2 from `x@chromosome` and
+  `x@position`. By default it draws -log10 of p-values or q-values, such as
+  those returned by `gl.outflank()` or `gl.run.bayescan()`, with a dashed
+  line at each `threshold` (default 0.05) and the loci at or beyond it drawn
+  larger; `log.values = FALSE` draws a statistic such as Fst as it is.
+  Chromosomes run in natural order (1, 2, ..., 10, X1) unless `chr.order`
+  is given, and values of 0 are drawn at the smallest non-zero value.
 * `gl.select.panel.parallel()`: BUG FIX, with fewer cores than chains
   (`n_cores < n_chains`) only `n_cores` chains ran. A worker kept one chain,
   so the last chain started on it replaced the earlier one and was advanced
