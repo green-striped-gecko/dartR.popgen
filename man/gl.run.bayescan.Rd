@@ -193,7 +193,8 @@ res$results[which(res$results$selection == "diversifying"), ]
 \code{\link{gl.outflank}}, \code{\link[dartR.base]{gl2bayescan}}
 
 Other selection: 
-\code{\link{gl.outflank}()}
+\code{\link{gl.outflank}()},
+\code{\link{gl.plot.manhattan}()}
 }
 \author{
 Author(s): Luis Mijangos. Custodian: Luis Mijangos -- Post to
