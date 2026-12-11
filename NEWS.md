@@ -1,5 +1,18 @@
 # dartR.popgen 1.3.1
 
+* New function `gl.bayescan()` (Luis Mijangos): identifies Fst outlier
+  loci with the model of BayeScan (Foll and Gaggiotti 2008), computing the
+  posterior probability of selection by numerical integration instead of
+  MCMC. It needs no external program, gives the same result on every run
+  and returns the per-locus columns of `gl.run.bayescan()`. On platypus.gl
+  (641 polymorphic loci, 3 populations) its probabilities differ from
+  BayeScan 2.3's by 0.003 on average (max 0.012); it took 0.7 s against
+  89 s for BayeScan on 8 threads. 50,000 SNPs in 5 populations take about
+  20 s. Its probabilities are those of a correct sampler: BayeScan before
+  2.2 overestimates them. It also reports the smallest q-value the sample
+  sizes allow and warns when no locus can reach `q.threshold` whatever the
+  data (e.g. two populations of 7 and 8 diploids at `prior.odds = 100`).
+
 * New function `gl.plot.manhattan()`: Manhattan plot of a per-locus
   statistic along the genome, drawn with ggplot2 from `x@chromosome` and
   `x@position`. By default it draws -log10 of p-values or q-values, such as
