@@ -1,5 +1,13 @@
 # dartR.popgen 1.3.1
 
+* New function `gl.backcross.power()`: estimates, by simulation, how deep a
+  backcross between two parental populations a SNP panel can detect (the
+  detection floor). Hybrid classes (F1, BC1, BC2, ...) are simulated by
+  Mendelian transmission from the parents' allele frequencies, scored on an
+  ancestry index, and a class is detectable when its index clears the observed
+  spread of the pure recurrent parent. Returns the floor, a per-class power
+  table and a violin plot.
+
 * New function `gl.bayescan()` (Luis Mijangos): identifies Fst outlier
   loci with the model of BayeScan (Foll and Gaggiotti 2008), computing the
   posterior probability of selection by numerical integration instead of
